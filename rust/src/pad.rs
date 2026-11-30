@@ -91,7 +91,7 @@ fn claim_pixels(node: &device::Node) -> Result<File> {
     let num = |f: &str| std::fs::read_to_string(node.usb.join(f)).ok().and_then(|s| s.trim().parse::<u32>().ok());
     let (Some(bus), Some(dev)) = (num("busnum"), num("devnum")) else { return Err(t("périphérique USB introuvable").into()) };
     let path = format!("/dev/bus/usb/{bus:03}/{dev:03}");
-    let f = OpenOptions::new().read(true).write(true).open(&path).map_err(|e| tf!("{}: {} — règle udev à mettre à jour (Système)", path, e))?;
+    let f = OpenOptions::new().read(true).write(true).open(&path).map_err(|e| tf!("{}: {}. Règle udev à mettre à jour (Système)", path, e))?;
     let mut dc = DisconnectClaim { iface: PIXEL_IFACE, flags: 0, driver: [0; 256] };
     if unsafe { libc::ioctl(f.as_raw_fd(), USBDEVFS_DISCONNECT_CLAIM as _, &mut dc) } < 0 {
         return Err(tf!("interface d'images occupée : {}", std::io::Error::last_os_error()));

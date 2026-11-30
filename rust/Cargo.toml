@@ -27,6 +27,7 @@ name = "everest-max-linux"
 maintainer = "AnnoyedDev <35310573+AnnoyedDev@users.noreply.github.com>"
 section = "utils"
 depends = "$auto, pulseaudio-utils | pipewire-pulse, fontconfig, pkexec | policykit-1"
+recommends = "zenity | kdialog"
 assets = [
     ["target/release/everest", "usr/bin/", "755"],
     ["70-mountain-everest.rules", "usr/lib/udev/rules.d/", "644"],
@@ -44,6 +45,9 @@ assets = [
     { source = "../packaging/everest-basecamp.desktop", dest = "/usr/share/applications/everest-basecamp.desktop", mode = "644" },
     { source = "assets/everest-basecamp.svg", dest = "/usr/share/icons/hicolor/scalable/apps/everest-basecamp.svg", mode = "644" },
 ]
+
+[package.metadata.generate-rpm.recommends]
+zenity = "*"
 
 [package.metadata.generate-rpm.requires]
 fontconfig = "*"

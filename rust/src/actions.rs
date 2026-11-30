@@ -23,6 +23,21 @@ pub fn players() -> Vec<String> {
         .collect()
 }
 
+/// `players()` forks busctl, and the GUI asks on every frame while its list is open.
+pub fn players_cached() -> Vec<String> {
+    use std::time::{Duration, Instant};
+    static CACHE: std::sync::Mutex<Option<(Instant, Vec<String>)>> = std::sync::Mutex::new(None);
+    let mut c = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    match &*c {
+        Some((at, list)) if at.elapsed() < Duration::from_secs(2) => list.clone(),
+        _ => {
+            let list = players();
+            *c = Some((Instant::now(), list.clone()));
+            list
+        }
+    }
+}
+
 pub fn media(op: &str, player: &str) -> Result<(), String> {
     let name = players().into_iter().find(|p| p.starts_with(player)).ok_or(crate::i18n::t("aucun lecteur multimédia ouvert"))?;
     spawn("busctl", &["--user", "call", &format!("org.mpris.MediaPlayer2.{name}"), "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", op])

@@ -56,7 +56,7 @@ impl Device {
 
     pub fn open_path(path: &str) -> Result<Device> {
         let f = OpenOptions::new().read(true).write(true).custom_flags(libc::O_NONBLOCK).open(path)
-            .map_err(|e| tf!("{}: {} — installez 70-mountain-everest.rules", path, e))?;
+            .map_err(|e| tf!("{}: {}. Installe 70-mountain-everest.rules", path, e))?;
         Ok(Device { f, pending: VecDeque::new() })
     }
 

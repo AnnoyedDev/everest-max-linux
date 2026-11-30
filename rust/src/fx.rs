@@ -37,6 +37,37 @@ pub fn uses_audio(effect: usize) -> bool {
     matches!(soft_index(effect), Some(6 | 7))
 }
 
+/// Which settings an effect understands, so the GUI holds no effect ids of its own.
+#[derive(Debug, PartialEq, Clone, Copy, Default)]
+pub struct Caps {
+    pub rainbow: bool,
+    pub colors: bool,
+    pub color2: bool,
+    pub background: bool,
+    pub speed: bool,
+    /// 0, 2 (rotation) or 4 (arrows).
+    pub dirs: u8,
+    pub animated: bool,
+}
+
+pub fn caps(effect: usize) -> Caps {
+    let fw = (effect < FIRMWARE_EFFECTS).then(|| crate::protocol::EFFECTS[effect].1);
+    let si = soft_index(effect);
+    Caps {
+        rainbow: !matches!(fw, Some(6 | 10 | 12)) && !matches!(si, Some(1 | 2)),
+        colors: !matches!(fw, Some(10 | 12)) && !matches!(si, Some(1 | 2)),
+        color2: matches!(fw, Some(1 | 4)) || matches!(si, Some(0 | 6 | 8..=11)),
+        background: matches!(fw, Some(3 | 6 | 9)) || matches!(si, Some(4..=11)),
+        speed: !matches!(fw, Some(0 | 10 | 12)) && !matches!(si, Some(0 | 6..=11)),
+        dirs: match fw {
+            Some(4) => 4,
+            Some(7) => 2,
+            _ => 0,
+        },
+        animated: si.is_some() || !matches!(effect, 0 | 6 | 8),
+    }
+}
+
 pub fn demo_inputs(t: f32) -> Inputs {
     let mut bands = [0.0; BANDS];
     for (i, b) in bands.iter_mut().enumerate() {
@@ -51,7 +82,7 @@ fn hash(x: f32) -> f32 {
     ((x * 127.1 + 311.7).sin() * 43758.547).fract().abs()
 }
 
-fn mix(a: [u8; 3], b: [u8; 3], t: f32) -> [u8; 3] {
+pub fn mix(a: [u8; 3], b: [u8; 3], t: f32) -> [u8; 3] {
     let t = t.clamp(0.0, 1.0);
     [0, 1, 2].map(|i| (a[i] as f32 + (b[i] as f32 - a[i] as f32) * t) as u8)
 }
@@ -164,5 +195,18 @@ mod tests {
             let f = frame(e.effect, &e, 1.3, &inp);
             assert!(f.iter().any(|c| c.iter().any(|&v| v > 20)), "{}", SOFT[i].0);
         }
+    }
+
+    #[test]
+    fn caps_match_what_the_effects_take() {
+        let by = |name: &str| caps(crate::protocol::EFFECTS.iter().position(|e| e.0 == name).unwrap());
+        assert_eq!(by("Vague"), Caps { rainbow: true, colors: true, color2: true, background: false, speed: true, dirs: 4, animated: true });
+        assert_eq!(by("Tornade").dirs, 2);
+        assert_eq!(by("Éteint"), Caps::default());
+        assert_eq!(by("Personnalisé"), Caps::default());
+        assert!(!by("Statique").speed && !by("Statique").animated);
+        let soft = |name: &str| caps(FIRMWARE_EFFECTS + SOFT.iter().position(|e| e.0 == name).unwrap());
+        assert!(!soft("Arc-en-ciel").colors && soft("Arc-en-ciel").speed && soft("Arc-en-ciel").animated);
+        assert!(soft("Spectre audio").color2 && !soft("Spectre audio").speed);
     }
 }

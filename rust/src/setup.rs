@@ -155,7 +155,7 @@ pub fn run(cfg: &Config) -> Vec<Check> {
     let keys_ok = (0..4).all(|i| cfg.display_key_in_sync(i));
     vec![
         Check { item: Item::Device, ok: opened, icon: "usb", title: t("Clavier"),
-            detail: if opened { t("Everest Max connecté").into() } else if found { t("Clavier détecté mais accès refusé").into() } else { t("Clavier non détecté — vérifie le câble").into() } },
+            detail: if opened { t("Everest Max connecté").into() } else if found { t("Clavier détecté mais accès refusé").into() } else { t("Clavier non détecté, vérifie le câble").into() } },
         Check { item: Item::Udev, ok: rules_ok, icon: "shield", title: t("Règle udev"),
             detail: if rules_ok { t("Accès au clavier autorisé").into() } else { t("Absente ou ancienne version (mot de passe administrateur requis)").into() } },
         Check { item: Item::Uinput, ok: uinput_ok, icon: "keyboard", title: t("Clavier virtuel"),
@@ -165,7 +165,7 @@ pub fn run(cfg: &Config) -> Vec<Check> {
         Check { item: Item::Desktop, ok: desktop_ok, icon: "desktop", title: t("Raccourci d'application"),
             detail: if desktop_ok { t("Présent dans le menu des applications").into() } else { t("Absent du menu des applications").into() } },
         Check { item: Item::Service, ok: service_ok, icon: "settings", title: t("Service"),
-            detail: if service_ok { t("Actif, démarre à la connexion").into() } else if service_active() { t("Actif mais lancé depuis une ancienne copie — à mettre à jour").into() } else { t("Arrêté ou non installé — les actions des touches écran ne marchent pas").into() } },
+            detail: if service_ok { t("Actif, démarre à la connexion").into() } else if service_active() { t("Actif mais lancé depuis une ancienne copie, à mettre à jour").into() } else { t("Arrêté ou non installé : les actions des touches écran ne marchent pas").into() } },
         Check { item: Item::DisplayKeys, ok: keys_ok, icon: "screens", title: t("Touches écran"),
             detail: if keys_ok { t("Frappe d'origine coupée sur les touches qui ont une action").into() } else { t("Une touche avec action tape encore sa touche d'origine").into() } },
     ]
