@@ -39,7 +39,7 @@ impl App {
     }
 
     pub(super) fn page_pads(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        theme::page_header(ui, t("Pads"), t("MacroPad et DisplayPad : 12 touches, chacune avec une action exécutée par l'ordinateur"));
+        theme::page_header(ui, t("Pads"));
         let kind = self.pad_tab;
         let display = kind == Kind::DisplayPad;
         let on = self.status.0[2 + display as usize].load(Relaxed);
@@ -103,7 +103,7 @@ impl App {
                     self.art_editor(ui, ctx, 4 + sel);
                     ui.add_space(GAP);
                 }
-                ui.label(RichText::new(t("ACTION À L'APPUI")).font(theme::title_font(T_MICRO)).color(DIM));
+                ui.label(RichText::new(t("Action à l'appui")).small().color(DIM));
                 let names = if display { self.page_names() } else { Vec::new() };
                 let a = if display { &mut self.cfg.displaypad.page_mut(self.pad_page)[sel].action } else { &mut self.cfg.macropad.actions[sel] };
                 Self::action_editor(ui, &mut self.icons, ctx, a, &self.sinks, &names, 0);

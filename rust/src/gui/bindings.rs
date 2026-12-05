@@ -61,8 +61,8 @@ impl App {
                             let (icon, title) = group_label(group);
                             ui.add_space(4.0);
                             ui.horizontal(|ui| {
-                                ui.add(icons.image(ctx, icon, I_S, ACCENT));
-                                ui.label(RichText::new(title.to_uppercase()).font(theme::title_font(T_MICRO)).color(ACCENT));
+                                ui.add(icons.image(ctx, icon, I_S, DIM));
+                                ui.label(RichText::new(title).small().color(DIM));
                             });
                         }
                         if ui.selectable_label(*value == f.value, format!("    {}", f.label)).clicked() {
@@ -91,7 +91,7 @@ impl App {
                         for (i, ev) in events.iter_mut().enumerate() {
                             ui.push_id(i, |ui| {
                                 ui.horizontal(|ui| {
-                                    ui.label(RichText::new(format!("{:02}", i + 1)).font(theme::title_font(T_MICRO)).color(DIM));
+                                    ui.label(RichText::new(format!("{:02}", i + 1)).font(egui::FontId::monospace(12.0)).color(theme::MUTED));
                                     let mouse = ["", t("Clic gauche"), t("Clic droit"), t("Clic milieu")];
                                     let shown = if ev.page == 1 {
                                         match ev.key {
@@ -193,7 +193,7 @@ impl App {
     }
 
     pub(super) fn page_keys(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        theme::page_header(ui, t("Touches & macros"), t("Remappage, raccourcis, fonctions et macros stockés dans le clavier : ils marchent partout, même sans ce logiciel"));
+        theme::page_header(ui, t("Touches & macros"));
         let img = self.ic(ctx, "keyboard");
         let mut quick = self.layout();
         theme::card_hint(ui, img, t("Clavier"), t("Clique une touche"), |ui| Self::layout_menu(ui, &mut quick), |ui| {

@@ -3,35 +3,39 @@ use eframe::egui::{self, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, 
 use std::collections::HashMap;
 use std::sync::Arc;
 
-pub const BG: Color32 = Color32::from_rgb(0x08, 0x21, 0x3D);
-pub const PANEL: Color32 = Color32::from_rgba_premultiplied(9, 38, 70, 230);
-pub const CARD: Color32 = Color32::from_rgba_premultiplied(9, 39, 72, 217);
-pub const INK: Color32 = Color32::from_rgb(0xDC, 0xEC, 0xFF);
-pub const DIM: Color32 = Color32::from_rgb(0x86, 0xA9, 0xD1);
+// Graphite neutrals: the keyboard preview carries the colour, the chrome stays quiet.
+pub const BG: Color32 = Color32::from_rgb(0x12, 0x13, 0x16);
+pub const PANEL: Color32 = Color32::from_rgb(0x17, 0x18, 0x1C);
+pub const CARD: Color32 = Color32::from_rgb(0x1C, 0x1D, 0x21);
+pub const INK: Color32 = Color32::from_rgb(0xE9, 0xEA, 0xED);
+pub const DIM: Color32 = Color32::from_rgb(0xA5, 0xA8, 0xB0);
+pub const MUTED: Color32 = Color32::from_rgb(0x80, 0x84, 0x8D);
 pub const ACCENT: Color32 = Color32::from_rgb(0x5F, 0xB4, 0xFF);
-pub const ACCENT_SOFT: Color32 = Color32::from_rgba_premultiplied(29, 54, 77, 77);
-pub const LINE: Color32 = Color32::from_rgba_premultiplied(48, 90, 128, 128);
-pub const OK: Color32 = Color32::from_rgb(0x5B, 0xE7, 0xA9);
-pub const WARN: Color32 = Color32::from_rgb(0xFF, 0xB4, 0x54);
-pub const BAD: Color32 = Color32::from_rgb(0xFF, 0x6B, 0x6B);
-pub const WELL: Color32 = Color32::from_rgba_premultiplied(2, 7, 13, 120);
-pub const KEYBED: Color32 = Color32::from_rgb(0x05, 0x16, 0x2A);
-pub const DARK_INK: Color32 = Color32::from_rgb(0x04, 0x18, 0x2E);
-pub const HOST: Color32 = Color32::from_rgb(0xFF, 0xD1, 0x66);
+/// One step up from a card: selection, active rows, hovered controls.
+pub const ACCENT_SOFT: Color32 = Color32::from_rgb(0x24, 0x26, 0x2B);
+pub const LINE: Color32 = Color32::from_rgba_premultiplied(18, 18, 18, 18);
+pub const LINE_STRONG: Color32 = Color32::from_rgba_premultiplied(28, 28, 28, 28);
+pub const OK: Color32 = Color32::from_rgb(0x5C, 0xCF, 0x98);
+pub const WARN: Color32 = Color32::from_rgb(0xE8, 0xA8, 0x5A);
+pub const BAD: Color32 = Color32::from_rgb(0xE0, 0x70, 0x6B);
+pub const WELL: Color32 = Color32::from_rgb(0x12, 0x13, 0x16);
+pub const KEYBED: Color32 = Color32::from_rgb(0x0C, 0x0D, 0x0F);
+pub const KEYCAP: Color32 = Color32::from_rgb(0x1E, 0x20, 0x25);
+pub const DARK_INK: Color32 = Color32::from_rgb(0x12, 0x13, 0x16);
+pub const HOST: Color32 = Color32::from_rgb(0xD8, 0xC4, 0x6A);
 pub const ACCENT_RGB: [u8; 3] = [0x5F, 0xB4, 0xFF];
 
 // Spacing sits on a 4 px grid: 4, 8, 12, 16, 24.
 pub const GAP: f32 = 8.0;
 pub const GAP_L: f32 = 16.0;
-// Mono titles.
-pub const T_MICRO: f32 = 11.0;
-pub const T_CARD: f32 = 13.0;
+// Titles, in the medium weight.
+pub const T_CARD: f32 = 15.0;
 pub const T_BIG: f32 = 18.0;
-pub const T_PAGE: f32 = 24.0;
+pub const T_PAGE: f32 = 22.0;
 // Icons.
 pub const I_S: f32 = 14.0;
 pub const I_M: f32 = 16.0;
-pub const I_L: f32 = 20.0;
+pub const I_L: f32 = 18.0;
 pub const UV: Rect = Rect { min: Pos2::ZERO, max: Pos2::new(1.0, 1.0) };
 
 pub fn title_font(size: f32) -> FontId {
@@ -54,14 +58,17 @@ pub fn cjk_font(bold: bool) -> Option<(Vec<u8>, u32)> {
 pub fn install(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
     let mut title = vec![];
-    if let Some(b) = load_font("Fira Sans:medium").or_else(|| load_font("sans")) {
+    if let Some(b) = load_font("Fira Sans").or_else(|| load_font("sans")) {
         fonts.font_data.insert("body".into(), Arc::new(egui::FontData::from_owned(b)));
         fonts.families.get_mut(&FontFamily::Proportional).unwrap().insert(0, "body".into());
     }
-    if let Some(b) = load_font("monospace:bold") {
+    if let Some(b) = load_font("Fira Sans:medium").or_else(|| load_font("sans:medium")) {
+        fonts.font_data.insert("medium".into(), Arc::new(egui::FontData::from_owned(b)));
+        title.push("medium".to_string());
+    }
+    if let Some(b) = load_font("Fira Mono").or_else(|| load_font("monospace")) {
         fonts.font_data.insert("mono".into(), Arc::new(egui::FontData::from_owned(b)));
         fonts.families.get_mut(&FontFamily::Monospace).unwrap().insert(0, "mono".into());
-        title.push("mono".to_string());
     }
     if let Some((b, index)) = cjk_font(false) {
         let mut data = egui::FontData::from_owned(b);
@@ -85,21 +92,23 @@ pub fn install(ctx: &egui::Context) {
     ].into();
     style.spacing.item_spacing = Vec2::splat(GAP);
     style.spacing.button_padding = Vec2::new(12.0, 6.0);
-    // 72 wide so every number box lines up, 32 high like the chamfered buttons.
+    // 72 wide so every number box lines up, 32 high like the buttons.
     style.spacing.interact_size = Vec2::new(72.0, 32.0);
     style.drag_value_text_style = TextStyle::Monospace;
-    style.spacing.slider_width = 260.0;
+    style.spacing.slider_width = 220.0;
     style.spacing.combo_width = 220.0;
     let v = &mut style.visuals;
     *v = egui::Visuals::dark();
     v.override_text_color = Some(INK);
     v.panel_fill = Color32::TRANSPARENT;
-    v.window_fill = Color32::from_rgb(0x0B, 0x2B, 0x50);
-    v.window_stroke = Stroke::new(1.0_f32, ACCENT);
-    v.window_corner_radius = CornerRadius::same(6);
-    v.extreme_bg_color = Color32::from_rgb(0x06, 0x1A, 0x31);
-    v.faint_bg_color = Color32::from_rgb(0x0C, 0x30, 0x58);
-    v.selection.bg_fill = Color32::from_rgba_premultiplied(26, 53, 80, 160);
+    v.window_fill = CARD;
+    v.window_stroke = Stroke::new(1.0_f32, LINE_STRONG);
+    v.window_corner_radius = CornerRadius::same(14);
+    v.window_shadow = egui::Shadow { offset: [0, 8], blur: 24, spread: 0, color: Color32::from_black_alpha(110) };
+    v.popup_shadow = egui::Shadow { offset: [0, 4], blur: 12, spread: 0, color: Color32::from_black_alpha(90) };
+    v.extreme_bg_color = WELL;
+    v.faint_bg_color = ACCENT_SOFT;
+    v.selection.bg_fill = ACCENT.gamma_multiply(0.5);
     v.selection.stroke = Stroke::new(1.0_f32, ACCENT);
     v.hyperlink_color = ACCENT;
     v.slider_trailing_fill = true;
@@ -107,15 +116,15 @@ pub fn install(ctx: &egui::Context) {
     v.handle_shape = egui::style::HandleShape::Circle;
     for (w, fill, stroke) in [
         (&mut v.widgets.noninteractive, Color32::TRANSPARENT, LINE),
-        (&mut v.widgets.inactive, Color32::from_rgba_premultiplied(12, 39, 71, 192), LINE),
-        (&mut v.widgets.hovered, Color32::from_rgba_premultiplied(21, 61, 105, 224), ACCENT),
-        (&mut v.widgets.active, Color32::from_rgba_premultiplied(32, 85, 141, 240), ACCENT),
-        (&mut v.widgets.open, Color32::from_rgba_premultiplied(21, 61, 105, 224), ACCENT),
+        (&mut v.widgets.inactive, ACCENT_SOFT, LINE),
+        (&mut v.widgets.hovered, Color32::from_rgb(0x2A, 0x2C, 0x31), LINE_STRONG),
+        (&mut v.widgets.active, Color32::from_rgb(0x30, 0x32, 0x38), LINE_STRONG),
+        (&mut v.widgets.open, Color32::from_rgb(0x2A, 0x2C, 0x31), LINE_STRONG),
     ] {
         w.bg_fill = fill;
         w.weak_bg_fill = fill;
         w.bg_stroke = Stroke::new(1.0_f32, stroke);
-        w.corner_radius = CornerRadius::same(4);
+        w.corner_radius = CornerRadius::same(8);
         w.fg_stroke = Stroke::new(1.5_f32, INK);
     }
     v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, INK);
@@ -123,35 +132,8 @@ pub fn install(ctx: &egui::Context) {
     ctx.set_global_style(style);
 }
 
-pub fn paint_grid(ctx: &egui::Context) {
-    let rect = ctx.content_rect();
-    let p = ctx.layer_painter(egui::LayerId::background());
-    p.rect_filled(rect, 0.0, BG);
-    let minor = Color32::from_rgba_premultiplied(15, 29, 41, 41);
-    let major = Color32::from_rgba_premultiplied(31, 59, 84, 84);
-    let mut x = rect.left();
-    let mut i = 0;
-    while x < rect.right() {
-        p.line_segment([Pos2::new(x, rect.top()), Pos2::new(x, rect.bottom())], Stroke::new(1.0_f32, if i % 5 == 0 { major } else { minor }));
-        x += 24.0;
-        i += 1;
-    }
-    let mut y = rect.top();
-    i = 0;
-    while y < rect.bottom() {
-        p.line_segment([Pos2::new(rect.left(), y), Pos2::new(rect.right(), y)], Stroke::new(1.0_f32, if i % 5 == 0 { major } else { minor }));
-        y += 24.0;
-        i += 1;
-    }
-}
-
-pub fn corner_ticks(p: &egui::Painter, r: Rect, color: Color32) {
-    let l = 10.0;
-    let s = Stroke::new(2.0_f32, color);
-    for (c, dx, dy) in [(r.left_top(), 1.0, 1.0), (r.right_top(), -1.0, 1.0), (r.left_bottom(), 1.0, -1.0), (r.right_bottom(), -1.0, -1.0)] {
-        p.line_segment([c, c + Vec2::new(l * dx, 0.0)], s);
-        p.line_segment([c, c + Vec2::new(0.0, l * dy)], s);
-    }
+pub fn paint_background(ctx: &egui::Context) {
+    ctx.layer_painter(egui::LayerId::background()).rect_filled(ctx.content_rect(), 0.0, BG);
 }
 
 #[derive(Default)]
@@ -184,33 +166,29 @@ pub fn card_with<R>(ui: &mut egui::Ui, img: egui::Image<'static>, title: &str, e
 }
 
 pub fn card_hint<R>(ui: &mut egui::Ui, img: egui::Image<'static>, title: &str, hint: &str, extra: impl FnOnce(&mut egui::Ui), add: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    let out = egui::Frame::default()
+    egui::Frame::default()
         .fill(CARD)
         .stroke(Stroke::new(1.0_f32, LINE))
-        .corner_radius(CornerRadius::same(4))
-        .inner_margin(egui::Margin::same(16))
+        .corner_radius(CornerRadius::same(14))
+        .inner_margin(egui::Margin::same(20))
         .show(ui, |ui| {
             ui.set_min_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.add(img);
-                ui.label(egui::RichText::new(title.to_uppercase()).font(title_font(T_CARD)).color(ACCENT));
+                ui.add(img.tint(MUTED));
+                ui.label(egui::RichText::new(title).font(title_font(T_CARD)).color(INK));
                 if !hint.is_empty() {
-                    ui.label(egui::RichText::new(hint).small().color(DIM));
+                    ui.label(egui::RichText::new(hint).small().color(MUTED));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), extra);
             });
-            let r = ui.available_rect_before_wrap();
-            ui.painter().line_segment([Pos2::new(r.left(), r.top()), Pos2::new(r.right(), r.top())], Stroke::new(1.0_f32, LINE));
-            ui.add_space(4.0);
+            ui.add_space(8.0);
             add(ui)
-        });
-    corner_ticks(ui.painter(), out.response.rect, ACCENT);
-    out.inner
+        })
+        .inner
 }
 
-pub fn page_header(ui: &mut egui::Ui, title: &str, subtitle: &str) {
-    ui.label(egui::RichText::new(title.to_uppercase()).font(title_font(T_PAGE)).color(INK));
-    ui.label(egui::RichText::new(subtitle).color(DIM));
+pub fn page_header(ui: &mut egui::Ui, title: &str) {
+    ui.label(egui::RichText::new(title).font(title_font(T_PAGE)).color(INK));
     ui.add_space(GAP);
 }
 
@@ -218,33 +196,34 @@ pub fn nav_button(ui: &mut egui::Ui, icons: &mut Icons, icon: &str, label: &str,
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 36.0), Sense::click());
     let p = ui.painter();
     if selected {
-        p.rect_filled(rect, 4.0, ACCENT_SOFT);
-        p.rect_filled(Rect::from_min_size(rect.min, Vec2::new(3.0, rect.height())), 1.0, ACCENT);
+        p.rect_filled(rect, 8.0, ACCENT_SOFT);
+        // hairline on the top edge, like light catching a raised surface
+        p.line_segment([rect.left_top() + Vec2::new(6.0, 0.5), rect.right_top() + Vec2::new(-6.0, 0.5)], Stroke::new(1.0_f32, LINE_STRONG));
     } else if resp.hovered() {
-        p.rect_filled(rect, 4.0, Color32::from_rgba_premultiplied(11, 22, 31, 31));
+        p.rect_filled(rect, 8.0, Color32::from_rgb(0x1F, 0x20, 0x24));
     }
-    let col = if selected { ACCENT } else if resp.hovered() { INK } else { DIM };
-    let tex = icons.tex(ui.ctx(), icon, I_L as u32);
-    let ir = Rect::from_center_size(Pos2::new(rect.left() + 22.0, rect.center().y), Vec2::splat(I_L));
+    let col = if selected || resp.hovered() { INK } else { DIM };
+    let tex = icons.tex(ui.ctx(), icon, I_M as u32);
+    let ir = Rect::from_center_size(Pos2::new(rect.left() + 18.0, rect.center().y), Vec2::splat(I_M));
     p.image(tex, ir, UV, col);
-    p.text(Pos2::new(rect.left() + 44.0, rect.center().y), egui::Align2::LEFT_CENTER, label, FontId::proportional(14.0), if selected { INK } else { col });
+    p.text(Pos2::new(rect.left() + 36.0, rect.center().y), egui::Align2::LEFT_CENTER, label, FontId::proportional(14.0), col);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 pub fn tile(ui: &mut egui::Ui, icons: &mut Icons, icon: &str, label: &str, selected: bool, size: Vec2) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     let p = ui.painter();
-    let fill = if selected { ACCENT_SOFT } else if resp.hovered() { Color32::from_rgba_premultiplied(17, 32, 46, 46) } else { WELL };
-    p.rect_filled(rect, 4.0, fill);
-    p.rect_stroke(rect, 4.0, Stroke::new(if selected { 1.5_f32 } else { 1.0 }, if selected { ACCENT } else { LINE }), egui::StrokeKind::Inside);
-    if selected {
-        corner_ticks(p, rect.shrink(1.0), ACCENT);
+    if selected || resp.hovered() {
+        p.rect_filled(rect, 10.0, ACCENT_SOFT);
     }
-    let col = if selected { ACCENT } else { INK };
-    let s = (size.y * 0.42).min(30.0);
-    let ir = Rect::from_center_size(Pos2::new(rect.center().x, rect.top() + size.y * 0.4), Vec2::splat(s));
-    p.image(icons.tex(ui.ctx(), icon, s as u32), ir, UV, col);
-    p.text(Pos2::new(rect.center().x, rect.bottom() - 12.0), egui::Align2::CENTER_CENTER, label, FontId::proportional(12.0), col);
+    let stroke = if selected { Stroke::new(1.0_f32, ACCENT) } else { Stroke::new(1.0_f32, if resp.hovered() { LINE_STRONG } else { LINE }) };
+    p.rect_stroke(rect, 10.0, stroke, egui::StrokeKind::Inside);
+    let ir = Rect::from_center_size(Pos2::new(rect.center().x, rect.center().y - 9.0), Vec2::splat(I_L));
+    p.image(icons.tex(ui.ctx(), icon, I_L as u32), ir, UV, if selected { ACCENT } else { DIM });
+    p.text(Pos2::new(rect.center().x, rect.center().y + 12.0), egui::Align2::CENTER_CENTER, label, FontId::proportional(12.0), if selected { INK } else { DIM });
+    if resp.has_focus() {
+        p.rect_stroke(rect.expand(2.0), 12.0, Stroke::new(1.5_f32, ACCENT), egui::StrokeKind::Outside);
+    }
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
@@ -258,54 +237,36 @@ pub fn danger_button(ui: &mut egui::Ui, icons: &mut Icons, icon: &str, label: &s
 
 fn styled_button(ui: &mut egui::Ui, icons: &mut Icons, icon: &str, label: &str, primary: bool, danger: bool) -> egui::Response {
     let ink = if primary { DARK_INK } else { INK };
-    let font = FontId::proportional(14.0);
-    let galley = ui.painter().layout_no_wrap(label.to_string(), font, ink);
-    let size = Vec2::new(galley.size().x + 52.0, 32.0);
+    let galley = ui.painter().layout_no_wrap(label.to_string(), title_font(14.0), ink);
+    let size = Vec2::new(galley.size().x + 48.0, 32.0);
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     let hovered = resp.hovered();
-    let down = resp.is_pointer_button_down_on();
-    let c = 8.0;
-    let r = rect.translate(Vec2::new(0.0, if down { 1.0 } else { 0.0 }));
-    let pts = vec![
-        Pos2::new(r.left() + c, r.top()),
-        Pos2::new(r.right(), r.top()),
-        Pos2::new(r.right(), r.bottom() - c),
-        Pos2::new(r.right() - c, r.bottom()),
-        Pos2::new(r.left(), r.bottom()),
-        Pos2::new(r.left(), r.top() + c),
-    ];
     let p = ui.painter();
-    let (fill, stroke) = if danger {
-        (if hovered { Color32::from_rgb(0xFF, 0x8E, 0x8E) } else { BAD }, Stroke::new(1.0_f32, Color32::from_rgb(0xFF, 0xC4, 0xC4)))
-    } else if primary {
-        (if hovered { Color32::from_rgb(0x8C, 0xCB, 0xFF) } else { ACCENT }, Stroke::new(1.0_f32, Color32::from_rgb(0xB8, 0xE0, 0xFF)))
-    } else {
-        (if hovered { ACCENT_SOFT } else { WELL }, Stroke::new(1.0_f32, if hovered { ACCENT } else { LINE }))
+    let fill = match (danger, primary) {
+        (true, _) => if hovered { Color32::from_rgb(0xEA, 0x86, 0x82) } else { BAD },
+        (_, true) => if hovered { Color32::WHITE } else { INK },
+        _ => if hovered { ACCENT_SOFT } else { Color32::TRANSPARENT },
     };
-    p.add(egui::Shape::convex_polygon(pts, fill, stroke));
-    let notch = Stroke::new(2.0_f32, if primary { DARK_INK.gamma_multiply(0.55) } else { ACCENT });
-    p.line_segment([Pos2::new(r.left() + 2.0, r.top() + c + 1.0), Pos2::new(r.left() + c + 1.0, r.top() + 2.0)], notch);
-    let hatch = if primary { Color32::from_rgba_premultiplied(2, 10, 18, 70) } else { LINE };
-    for k in 0..3 {
-        let x = r.right() - 7.0 - k as f32 * 4.0;
-        p.line_segment([Pos2::new(x, r.bottom() - 3.0), Pos2::new(x + 3.0, r.bottom() - 6.0)], Stroke::new(1.0_f32, hatch));
+    p.rect_filled(rect, 8.0, fill);
+    if !primary {
+        p.rect_stroke(rect, 8.0, Stroke::new(1.0_f32, LINE_STRONG), egui::StrokeKind::Inside);
     }
     if resp.has_focus() {
-        p.rect_stroke(rect.expand(3.0), 2.0, Stroke::new(1.5_f32, INK), egui::StrokeKind::Outside);
+        p.rect_stroke(rect.expand(2.0), 10.0, Stroke::new(1.5_f32, ACCENT), egui::StrokeKind::Outside);
     }
     let tex = icons.tex(ui.ctx(), icon, I_M as u32);
-    let ir = Rect::from_center_size(Pos2::new(r.left() + 22.0, r.center().y), Vec2::splat(I_M));
-    p.image(tex, ir, UV, if primary { ink } else { ACCENT });
-    p.galley(Pos2::new(r.left() + 36.0, r.center().y - galley.size().y / 2.0), galley, ink);
+    let ir = Rect::from_center_size(Pos2::new(rect.left() + 20.0, rect.center().y), Vec2::splat(I_M));
+    p.image(tex, ir, UV, if primary { ink } else { DIM });
+    p.galley(Pos2::new(rect.left() + 34.0, rect.center().y - galley.size().y / 2.0), galley, ink);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
+/// Legend entry for a mark drawn as a bar under the keys; transparent means a plain key.
 pub fn chip(ui: &mut egui::Ui, color: Color32, label: &str) {
     ui.horizontal(|ui| {
-        let (r, _) = ui.allocate_exact_size(Vec2::new(12.0, 12.0), Sense::hover());
-        ui.painter().rect_filled(r, 2.0, color);
-        // Without the hairline the default-binding chip melts into the card.
-        ui.painter().rect_stroke(r, 2.0, Stroke::new(1.0_f32, Color32::from_white_alpha(40)), egui::StrokeKind::Inside);
+        let (r, _) = ui.allocate_exact_size(Vec2::new(14.0, 12.0), Sense::hover());
+        let bar = Rect::from_center_size(r.center(), Vec2::new(14.0, 3.0));
+        ui.painter().rect_filled(bar, 1.5, if color == Color32::TRANSPARENT { Color32::from_rgb(0x3A, 0x3D, 0x44) } else { color });
         ui.label(egui::RichText::new(label).small().color(DIM));
     });
 }
@@ -327,7 +288,7 @@ pub fn seg(ui: &mut egui::Ui, icons: &mut Icons, items: &[(&str, &str)], on: imp
 /// `icon_only` turns the label into a tooltip; `width > 0` spreads the items over that width.
 pub fn seg_with(ui: &mut egui::Ui, icons: &mut Icons, items: &[(&str, &str)], on: impl Fn(usize) -> bool, icon_only: bool, width: f32) -> Option<usize> {
     let mut out = None;
-    egui::Frame::default().fill(WELL).stroke(Stroke::new(1.0_f32, LINE)).corner_radius(4).inner_margin(2).show(ui, |ui| {
+    egui::Frame::default().fill(WELL).stroke(Stroke::new(1.0_f32, LINE)).corner_radius(10).inner_margin(2).show(ui, |ui| {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
             ui.spacing_mut().button_padding = Vec2::new(10.0, 3.0);
@@ -338,8 +299,8 @@ pub fn seg_with(ui: &mut egui::Ui, icons: &mut Icons, items: &[(&str, &str)], on
             }
             for (i, (icon, label)) in items.iter().enumerate() {
                 let sel = on(i);
-                let text = egui::RichText::new(*label).color(if sel { DARK_INK } else { INK });
-                let tint = if sel { DARK_INK } else { ACCENT };
+                let text = egui::RichText::new(*label).color(if sel { INK } else { DIM });
+                let tint = if sel { INK } else { DIM };
                 let b = if icon.is_empty() {
                     egui::Button::new(text)
                 } else if icon_only {
@@ -347,8 +308,8 @@ pub fn seg_with(ui: &mut egui::Ui, icons: &mut Icons, items: &[(&str, &str)], on
                 } else {
                     egui::Button::image_and_text(icons.image(ui.ctx(), icon, I_S, tint), text)
                 };
-                let b = if sel { b.fill(ACCENT).stroke(Stroke::NONE) } else { b.frame_when_inactive(false) };
-                let mut r = ui.add(b.corner_radius(2).min_size(Vec2::new(w, 26.0)));
+                let b = if sel { b.fill(ACCENT_SOFT).stroke(Stroke::NONE) } else { b.frame_when_inactive(false) };
+                let mut r = ui.add(b.corner_radius(8).min_size(Vec2::new(w, 28.0)));
                 if icon_only {
                     r = r.on_hover_text(*label);
                 }
@@ -363,7 +324,7 @@ pub fn seg_with(ui: &mut egui::Ui, icons: &mut Icons, items: &[(&str, &str)], on
 
 /// Dark inset box for lists and status blocks.
 pub fn well<R>(ui: &mut egui::Ui, stroke: Color32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    egui::Frame::default().fill(WELL).stroke(Stroke::new(1.0_f32, stroke)).corner_radius(4).inner_margin(8).show(ui, |ui| {
+    egui::Frame::default().fill(WELL).stroke(Stroke::new(1.0_f32, stroke)).corner_radius(10).inner_margin(8).show(ui, |ui| {
         ui.set_width(ui.available_width());
         add(ui)
     }).inner
@@ -372,9 +333,9 @@ pub fn well<R>(ui: &mut egui::Ui, stroke: Color32, add: impl FnOnce(&mut egui::U
 /// A small heading with a quieter remark after it, on one line.
 pub fn two_tone(ui: &mut egui::Ui, title: &str, hint: &str) {
     let mut job = egui::text::LayoutJob::default();
-    let font = FontId::proportional(12.0);
-    job.append(title, 0.0, egui::TextFormat::simple(font.clone(), INK));
-    job.append(hint, 8.0, egui::TextFormat::simple(font, DIM));
+    let font = FontId::proportional(13.0);
+    job.append(title, 0.0, egui::TextFormat::simple(font.clone(), DIM));
+    job.append(hint, 8.0, egui::TextFormat::simple(font, MUTED));
     ui.label(job);
 }
 
@@ -391,7 +352,7 @@ pub fn color_button(ui: &mut egui::Ui, c: &mut [u8; 3]) -> egui::Response {
         ui.spacing_mut().interact_size = Vec2::new(40.0, 24.0);
         egui::color_picker::color_edit_button_srgb(ui, c)
     }).inner;
-    ui.painter().rect_stroke(r.rect, 4.0, Stroke::new(1.0_f32, LINE), egui::StrokeKind::Inside);
+    ui.painter().rect_stroke(r.rect, 4.0, Stroke::new(1.0_f32, LINE_STRONG), egui::StrokeKind::Inside);
     r
 }
 
@@ -418,14 +379,13 @@ pub fn modal(ctx: &egui::Context, title: &str, width: f32, add: impl FnOnce(&mut
 }
 
 pub fn window_title(title: &str) -> egui::RichText {
-    egui::RichText::new(title).font(title_font(T_CARD)).color(ACCENT)
+    egui::RichText::new(title).font(title_font(T_CARD)).color(INK)
 }
 
 pub fn status_dot(ui: &mut egui::Ui, ok: bool) {
     let (r, _) = ui.allocate_exact_size(Vec2::splat(10.0), Sense::hover());
     let c = if ok { OK } else { BAD };
-    ui.painter().circle_filled(r.center(), 4.5, c);
-    ui.painter().circle_stroke(r.center(), 7.0, Stroke::new(1.0_f32, c.gamma_multiply(0.4)));
+    ui.painter().circle_filled(r.center(), 4.0, c);
 }
 
 pub fn toggle(ui: &mut egui::Ui, on: &mut bool, label: &str) -> egui::Response {
@@ -437,8 +397,7 @@ pub fn toggle(ui: &mut egui::Ui, on: &mut bool, label: &str) -> egui::Response {
         }
         let t = ui.ctx().animate_bool(resp.id, *on);
         let p = ui.painter();
-        p.rect_filled(r, 10.0, Color32::from_rgb(0x06, 0x1A, 0x31).lerp_to_gamma(ACCENT.gamma_multiply(0.55), t));
-        p.rect_stroke(r, 10.0, Stroke::new(1.0_f32, if *on { ACCENT } else { LINE }), egui::StrokeKind::Inside);
+        p.rect_filled(r, 10.0, Color32::from_rgb(0x2A, 0x2C, 0x31).lerp_to_gamma(ACCENT, t));
         p.circle_filled(Pos2::new(egui::lerp(r.left() + 10.0..=r.right() - 10.0, t), r.center().y), 7.0, if *on { INK } else { DIM });
         ui.label(label);
         resp.on_hover_cursor(egui::CursorIcon::PointingHand)

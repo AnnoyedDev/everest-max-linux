@@ -2,7 +2,7 @@ use crate::config::{Action, Binding, Config, DisplayKey, HostKey, PowerOp, DISPL
 use crate::device::Device;
 use crate::protocol::{self as p, Effect, MacroEvent};
 use crate::setup::{self, Check};
-use crate::theme::{self, Icons, ACCENT, ACCENT_RGB, BAD, DARK_INK, DIM, GAP, GAP_L, HOST, INK, I_L, I_M, I_S, KEYBED, LINE, OK, T_BIG, T_MICRO, UV, WARN};
+use crate::theme::{self, Icons, ACCENT, ACCENT_RGB, BAD, DIM, GAP, GAP_L, HOST, INK, I_L, I_M, I_S, KEYBED, KEYCAP, LINE, LINE_STRONG, MUTED, OK, T_BIG, UV, WARN};
 use crate::pad::{self, Kind};
 use crate::{actions, apply, audio, fx, icons, images, keys, stats};
 use eframe::egui::{self, Color32, Pos2, Rect, RichText, Sense, Stroke, Vec2};
@@ -260,12 +260,12 @@ fn save_file(title: &str, name: &str) -> Option<String> {
 
 fn binding_color(b: Option<&Binding>) -> Color32 {
     match b {
-        None | Some(Binding::ParDefaut) => Color32::from_rgb(0x12, 0x30, 0x52),
-        Some(Binding::Desactivee) => Color32::from_rgb(0x5A, 0x22, 0x2E),
-        Some(Binding::Touche { .. }) => Color32::from_rgb(0x1E, 0x6F, 0xB8),
-        Some(Binding::Raccourci { .. }) => Color32::from_rgb(0x1F, 0x8F, 0x86),
-        Some(Binding::Fonction { .. }) => Color32::from_rgb(0xB8, 0x86, 0x1E),
-        Some(Binding::Macro { .. }) => Color32::from_rgb(0x7E, 0x4C, 0xC4),
+        None | Some(Binding::ParDefaut) => Color32::TRANSPARENT,
+        Some(Binding::Desactivee) => Color32::from_rgb(0xD9, 0x70, 0x6B),
+        Some(Binding::Touche { .. }) => Color32::from_rgb(0x6A, 0xA8, 0xF0),
+        Some(Binding::Raccourci { .. }) => Color32::from_rgb(0x4F, 0xBF, 0x9A),
+        Some(Binding::Fonction { .. }) => Color32::from_rgb(0xD9, 0xA0, 0x57),
+        Some(Binding::Macro { .. }) => Color32::from_rgb(0xA9, 0x8B, 0xF0),
     }
 }
 
@@ -378,9 +378,7 @@ fn keyboard(ui: &mut egui::Ui, layout: &str, fill: &dyn Fn(&str, f32, f32) -> Co
     let size = Vec2::new(width * u + 28.0, 6.0 * u + 28.0);
     let (rect, resp) = ui.allocate_exact_size(size, if paint { Sense::click_and_drag() } else { Sense::click() });
     let painter = ui.painter_at(rect.expand(4.0));
-    painter.rect_filled(rect, 10.0, KEYBED);
-    painter.rect_stroke(rect, 10.0, Stroke::new(1.0_f32, LINE), egui::StrokeKind::Inside);
-    theme::corner_ticks(&painter, rect.shrink(3.0), ACCENT.gamma_multiply(0.7));
+    painter.rect_filled(rect, 12.0, KEYBED);
     let pointer = resp.interact_pointer_pos().or_else(|| resp.hover_pos());
     let hit = resp.clicked() || (paint && resp.dragged());
     let mut out = None;
@@ -392,24 +390,34 @@ fn keyboard(ui: &mut egui::Ui, layout: &str, fill: &dyn Fn(&str, f32, f32) -> Co
                 let nx = (k.center().x - rect.left()) / rect.width();
                 let ny = (k.center().y - rect.top()) / rect.height();
                 let col = fill(name, nx, ny);
-                let lum = col.r() as f32 * 0.3 + col.g() as f32 * 0.59 + col.b() as f32 * 0.11;
-                if glow && lum > 30.0 {
-                    painter.rect_filled(k.expand(3.0), 7.0, col.gamma_multiply(0.22));
-                }
-                painter.rect_filled(k, 5.0, col);
-                painter.rect_filled(Rect::from_min_size(k.min + Vec2::new(3.0, 2.0), Vec2::new(k.width() - 6.0, 2.0)), 1.0, Color32::from_white_alpha(28));
-                let hovered = resp.hovered() && pointer.is_some_and(|p| k.contains(p));
-                let stroke = if selected == Some(name) {
-                    painter.rect_stroke(k.expand(2.0), 7.0, Stroke::new(2.0_f32, ACCENT), egui::StrokeKind::Outside);
-                    Stroke::new(2.0_f32, INK)
-                } else if hovered {
-                    Stroke::new(1.5_f32, ACCENT)
+                // Lit keys keep a dark cap: the colour shows in the legend and the bottom edge, like a real backlight.
+                let (cap, legend, edge) = if glow {
+                    let lum = col.r() as f32 * 0.3 + col.g() as f32 * 0.59 + col.b() as f32 * 0.11;
+                    if lum < 20.0 {
+                        (KEYCAP, MUTED, None)
+                    } else {
+                        painter.rect_filled(k.expand(2.0), 8.0, col.gamma_multiply(0.1));
+                        (KEYCAP.lerp_to_gamma(col, 0.26), col.lerp_to_gamma(Color32::WHITE, 0.4), Some((KEYCAP.lerp_to_gamma(col, 0.8), 2.0)))
+                    }
+                } else if col == Color32::TRANSPARENT {
+                    (KEYCAP, INK.gamma_multiply(0.85), None)
                 } else {
-                    Stroke::new(1.0_f32, Color32::from_white_alpha(22))
+                    (KEYCAP, INK.gamma_multiply(0.85), Some((col, 3.0)))
                 };
-                painter.rect_stroke(k, 5.0, stroke, egui::StrokeKind::Inside);
-                let txt = if lum > 150.0 { KEYBED } else { INK };
-                painter.text(k.center(), egui::Align2::CENTER_CENTER, if matches!(label, "Impr" | "Défil" | "Orig" | "Suppr" | "Fin" | "Entrée" | "Espace" | "Maj") { t(label) } else { label }, egui::FontId::proportional((u * 0.3).clamp(9.0, 13.0)), txt);
+                let edge = edge.unwrap_or((Color32::from_rgb(0x2A, 0x2C, 0x31), 2.0));
+                painter.rect_filled(k, 6.0, edge.0);
+                painter.rect_filled(Rect::from_min_max(k.min, Pos2::new(k.right(), k.bottom() - edge.1)), 6.0, cap);
+                let hovered = resp.hovered() && pointer.is_some_and(|p| k.contains(p));
+                if selected == Some(name) {
+                    painter.rect_stroke(k.expand(1.0), 7.0, Stroke::new(2.0_f32, ACCENT), egui::StrokeKind::Outside);
+                } else if hovered {
+                    painter.rect_stroke(k, 6.0, Stroke::new(1.0_f32, LINE_STRONG), egui::StrokeKind::Inside);
+                }
+                let text = if matches!(label, "Impr" | "Défil" | "Orig" | "Suppr" | "Fin" | "Entrée" | "Espace" | "Maj") { t(label) } else { label };
+                let size = (u * 0.27).clamp(9.0, 12.0);
+                // the mono face has Latin letters but no arrows or ⌫
+                let font = if text.chars().all(|c| (c as u32) < 0x250) { egui::FontId::monospace(size) } else { egui::FontId::proportional(size + 1.0) };
+                painter.text(k.center() - Vec2::new(0.0, 1.0), egui::Align2::CENTER_CENTER, text, font, legend);
                 if badge(name) {
                     painter.circle_filled(Pos2::new(k.right() - 5.0, k.top() + 5.0), 3.0, HOST);
                 }
@@ -588,72 +596,74 @@ impl App {
     }
 
     fn ic(&mut self, ctx: &egui::Context, name: &str) -> egui::Image<'static> {
-        self.icons.image(ctx, name, 16.0, ACCENT)
+        self.icons.image(ctx, name, 16.0, MUTED)
     }
 
     fn sidebar(&mut self, root: &mut egui::Ui) {
-        egui::Panel::left("nav").exact_size(236.0).resizable(false)
+        egui::Panel::left("nav").exact_size(248.0).resizable(false)
             .frame(egui::Frame::default().fill(theme::PANEL).stroke(Stroke::new(1.0_f32, LINE)).inner_margin(egui::Margin::symmetric(16, 20)))
             .show(root, |ui| {
                 ui.horizontal(|ui| {
                     if let Some(l) = &self.logo {
-                        ui.add(egui::Image::new((l.id(), Vec2::splat(40.0))));
+                        ui.add(egui::Image::new((l.id(), Vec2::splat(32.0))));
                     }
                     ui.vertical(|ui| {
                         ui.spacing_mut().item_spacing.y = 0.0;
-                        ui.label(RichText::new("EVEREST MAX").font(theme::title_font(T_BIG)).color(INK));
-                        ui.label(RichText::new(t("BASE CAMP · LINUX")).font(theme::title_font(T_MICRO)).color(ACCENT));
+                        ui.label(RichText::new("Everest Max").font(theme::title_font(15.0)).color(INK));
+                        ui.label(RichText::new("Base Camp").small().color(MUTED));
                     });
                 });
-                ui.add_space(GAP);
-                theme::well(ui, LINE, |ui| {
-                    ui.horizontal(|ui| {
-                        theme::status_dot(ui, self.connected);
-                        ui.label(RichText::new(if self.connected { t("Clavier connecté") } else { t("Clavier absent") }).color(if self.connected { INK } else { BAD }));
-                    });
-                    ui.horizontal(|ui| {
-                        theme::status_dot(ui, self.service_on);
-                        ui.label(RichText::new(if self.service_on { t("Service actif") } else { t("Service arrêté") }).color(DIM));
-                    });
-                });
-                ui.add_space(12.0);
-                ui.label(RichText::new(t("PROFIL")).font(theme::title_font(T_MICRO)).color(DIM));
-                let enabled = self.profiles_enabled();
-                ui.horizontal(|ui| {
-                    // five equal buttons across the panel
-                    let w = ((ui.available_width() - 4.0 * GAP) / 5.0).floor();
-                    for n in 1..=5u8 {
-                        let sel = self.cfg.profile == n;
-                        let on = enabled.is_none_or(|e| e[n as usize - 1]);
-                        let col = if sel { DARK_INK } else if on { INK } else { DIM };
-                        let b = egui::Button::new(RichText::new(n.to_string()).font(theme::title_font(14.0)).color(col))
-                            .min_size(Vec2::new(w, 32.0)).fill(if sel { ACCENT } else { Color32::TRANSPARENT })
-                            .stroke(Stroke::new(1.0_f32, if on { LINE } else { LINE.gamma_multiply(0.4) }));
-                        let state = if on { t("Actif sur le clavier, clic droit pour désactiver") } else { t("Désactivé sur le clavier, clic droit pour activer") };
-                        let name = self.cfg.profile_name(n);
-                        let r = ui.scope(|ui| {
-                            ui.spacing_mut().button_padding.x = 0.0;
-                            ui.add(b)
-                        }).inner.on_hover_text(if name.is_empty() { state.to_string() } else { format!("{name}\n{state}") });
-                        if r.clicked() {
-                            self.cfg.switch_profile(n);
-                        }
-                        r.context_menu(|ui| {
-                            if ui.button(if on { t("Désactiver sur le clavier") } else { t("Activer sur le clavier") }).clicked() {
-                                self.set_profile_enabled(n, !on);
-                                ui.close();
-                            }
+                ui.add_space(16.0);
+                ui.scope(|ui| {
+                    ui.spacing_mut().item_spacing.y = 4.0;
+                    for (ok, on, off) in [(self.connected, t("Clavier connecté"), t("Clavier absent")), (self.service_on, t("Service actif"), t("Service arrêté"))] {
+                        ui.horizontal(|ui| {
+                            theme::status_dot(ui, ok);
+                            ui.label(RichText::new(if ok { on } else { off }).size(13.0).color(if ok { DIM } else { BAD }));
                         });
                     }
                 });
-                ui.add_space(12.0);
+                ui.add_space(16.0);
+                ui.label(RichText::new(t("Profil")).small().color(MUTED));
+                let enabled = self.profiles_enabled();
+                egui::Frame::default().fill(theme::WELL).stroke(Stroke::new(1.0_f32, LINE)).corner_radius(10).inner_margin(2).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 2.0;
+                        // five equal buttons across the panel
+                        let w = ((ui.available_width() - 4.0 * 2.0) / 5.0).floor();
+                        for n in 1..=5u8 {
+                            let sel = self.cfg.profile == n;
+                            let on = enabled.is_none_or(|e| e[n as usize - 1]);
+                            let col = if sel { ACCENT } else if on { DIM } else { MUTED.gamma_multiply(0.6) };
+                            let b = egui::Button::new(RichText::new(n.to_string()).font(egui::FontId::monospace(13.0)).color(col))
+                                .min_size(Vec2::new(w, 28.0)).corner_radius(8).stroke(Stroke::NONE)
+                                .fill(if sel { theme::ACCENT_SOFT } else { Color32::TRANSPARENT });
+                            let state = if on { t("Actif sur le clavier, clic droit pour désactiver") } else { t("Désactivé sur le clavier, clic droit pour activer") };
+                            let name = self.cfg.profile_name(n);
+                            let r = ui.scope(|ui| {
+                                ui.spacing_mut().button_padding.x = 0.0;
+                                ui.add(b)
+                            }).inner.on_hover_text(if name.is_empty() { state.to_string() } else { format!("{name}\n{state}") });
+                            if r.clicked() {
+                                self.cfg.switch_profile(n);
+                            }
+                            r.context_menu(|ui| {
+                                if ui.button(if on { t("Désactiver sur le clavier") } else { t("Activer sur le clavier") }).clicked() {
+                                    self.set_profile_enabled(n, !on);
+                                    ui.close();
+                                }
+                            });
+                        }
+                    });
+                });
+                ui.add_space(16.0);
                 ui.scope(|ui| {
-                    ui.spacing_mut().item_spacing.y = 4.0;
+                    ui.spacing_mut().item_spacing.y = 2.0;
                     for (page, icon, label) in PAGES {
-                        let warn = page == Page::Systeme && self.checks.iter().any(|c| !c.ok);
+                        let warn = page == Page::Systeme && (self.checks.iter().any(|c| !c.ok) || self.update_info.is_some());
                         let r = theme::nav_button(ui, &mut self.icons, icon, t(label), self.page == page);
                         if warn {
-                            ui.painter().circle_filled(Pos2::new(r.rect.right() - 14.0, r.rect.center().y), 4.0, WARN);
+                            ui.painter().circle_filled(Pos2::new(r.rect.right() - 14.0, r.rect.center().y), 3.0, WARN);
                         }
                         if r.clicked() {
                             self.page = page;
@@ -661,29 +671,32 @@ impl App {
                     }
                 });
                 ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
-                    ui.allocate_ui_with_layout(Vec2::new(ui.available_width(), 16.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        if ui.link(RichText::new(t("Autres langues")).small()).clicked() {
-                            self.show_translate = true;
-                        }
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            ui.label(RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).font(egui::FontId::monospace(12.0)).color(DIM));
-                        });
-                    });
-                    let cur = crate::i18n::current();
-                    let langs = crate::i18n::LANGS.map(|l| ("", l.1));
-                    let w = ui.available_width();
-                    if let Some(i) = theme::seg_with(ui, &mut self.icons, &langs, |i| crate::i18n::LANGS[i].0 == cur, false, w) {
-                        let code = crate::i18n::LANGS[i].0;
-                        self.cfg.lang = code.to_string();
-                        crate::i18n::set(code);
-                        self.refresh();
-                        if self.update_info.is_some() {
-                            self.update_info = setup::update_needed();
-                        }
-                        *self.state.lock().unwrap() = JobState::default();
-                    }
+                    ui.label(RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).font(egui::FontId::monospace(12.0)).color(MUTED));
                 });
             });
+    }
+
+    fn language_card(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let img = self.ic(ctx, "globe");
+        theme::card(ui, img, t("Langue"), |ui| {
+            ui.horizontal(|ui| {
+                let cur = crate::i18n::current();
+                let langs = crate::i18n::LANGS.map(|l| ("", l.1));
+                if let Some(i) = theme::seg(ui, &mut self.icons, &langs, |i| crate::i18n::LANGS[i].0 == cur) {
+                    let code = crate::i18n::LANGS[i].0;
+                    self.cfg.lang = code.to_string();
+                    crate::i18n::set(code);
+                    self.refresh();
+                    if self.update_info.is_some() {
+                        self.update_info = setup::update_needed();
+                    }
+                    *self.state.lock().unwrap() = JobState::default();
+                }
+                if ui.link(RichText::new(t("Autres langues")).small()).clicked() {
+                    self.show_translate = true;
+                }
+            });
+        });
     }
 
     fn statusbar(&mut self, root: &mut egui::Ui, ctx: &egui::Context) {
@@ -746,7 +759,7 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = &root.ctx().clone();
-        theme::paint_grid(ctx);
+        theme::paint_background(ctx);
         self.connected = self.status.0[0].load(Relaxed);
         self.service_on = self.status.0[1].load(Relaxed);
         if NO_PICKER.swap(false, Relaxed) {
@@ -811,3 +824,4 @@ mod tests {
         }
     }
 }
+

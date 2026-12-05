@@ -84,7 +84,7 @@ impl App {
                     ui.push_id(i, |ui| {
                         egui::Frame::default().stroke(Stroke::new(1.0_f32, LINE)).corner_radius(4).inner_margin(8).show(ui, |ui| {
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new(format!("{:02}", i + 1)).font(theme::title_font(T_MICRO)).color(ACCENT));
+                                ui.label(RichText::new(format!("{:02}", i + 1)).font(egui::FontId::monospace(12.0)).color(theme::MUTED));
                                 ui.vertical(|ui| Self::action_editor(ui, icons, ctx, x, sinks, pages, depth + 1));
                                 if close_button(ui, icons) {
                                     remove = Some(i);
@@ -173,8 +173,7 @@ impl App {
             if let Some(tex) = tex {
                 ui.painter().image(tex, r.shrink(4.0), UV, Color32::WHITE);
             }
-            ui.painter().rect_stroke(r, 10.0, Stroke::new(1.5_f32, ACCENT.gamma_multiply(0.6)), egui::StrokeKind::Inside);
-            theme::corner_ticks(ui.painter(), r.expand(4.0), ACCENT);
+            ui.painter().rect_stroke(r, 10.0, Stroke::new(1.0_f32, LINE_STRONG), egui::StrokeKind::Inside);
             ui.vertical(|ui| {
                 let source = if !dk.image.is_empty() { 1 } else if !dk.icon.is_empty() { 0 } else { 2 };
                 if let Some(s) = theme::seg(ui, &mut self.icons, &[("star", t("Icône")), ("image", t("Image")), ("text", t("Texte"))], |i| i == source) {
@@ -208,8 +207,6 @@ impl App {
                 });
             });
         });
-        // the preview's corner ticks stick out 4 px; keep the next row clear of them
-        ui.add_space(4.0);
     }
 
     pub(super) fn display_key_card(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, i: usize) {
@@ -221,7 +218,7 @@ impl App {
                 self.job(&tf!("Image D{}", i + 1), move |d, prog| apply::display_key(d, profile, i as u8, &dk, &mut |x| prog(x)));
             }
             ui.add_space(GAP);
-            ui.label(RichText::new(t("ACTION À L'APPUI")).font(theme::title_font(T_MICRO)).color(DIM));
+            ui.label(RichText::new(t("Action à l'appui")).small().color(DIM));
             let had = self.cfg.display_keys[i].action != Action::Aucune;
             Self::action_editor(ui, &mut self.icons, ctx, &mut self.cfg.display_keys[i].action, &self.sinks, &[], 0);
             let has = self.cfg.display_keys[i].action != Action::Aucune;
@@ -239,7 +236,7 @@ impl App {
     }
 
     pub(super) fn page_screens(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        theme::page_header(ui, t("Touches écran"), t("Les 4 écrans du pavé (72×72) : icône, image ou texte, et une action exécutée par l'ordinateur"));
+        theme::page_header(ui, t("Touches écran"));
         self.service_warning(ui, ctx);
         ui.columns(2, |cols| {
             for i in 0..4 {
@@ -254,7 +251,7 @@ impl App {
         let Some(i) = self.gallery else { return };
         let mut open = true;
         let name = if i < 4 { format!("D{}", i + 1) } else { format!("K{}", i - 3) };
-        egui::Window::new(theme::window_title(&tf!("ICÔNE DE LA TOUCHE {}", name)))
+        egui::Window::new(theme::window_title(&tf!("Icône de la touche {}", name)))
             .open(&mut open).collapsible(false).resizable(false).default_width(760.0)
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| {

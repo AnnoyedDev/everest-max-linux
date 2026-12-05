@@ -10,12 +10,10 @@ Lecture du clavier	Reading the keyboard	キーボードを読み込み中
 Il faut au moins un profil actif	At least one profile must stay active	有効なプロファイルは最低ひとつ必要です
 Profil {} activé	Profile {} enabled	プロファイル {} を有効にしました
 Profil {} désactivé	Profile {} disabled	プロファイル {} を無効にしました
-BASE CAMP · LINUX	BASE CAMP · LINUX	BASE CAMP · LINUX
 Clavier connecté	Keyboard connected	キーボード接続中
 Clavier absent	Keyboard not found	キーボードが見つかりません
 Service actif	Service running	サービス稼働中
 Service arrêté	Service stopped	サービス停止中
-PROFIL	PROFILE	プロファイル
 Actif sur le clavier, clic droit pour désactiver	Enabled on the keyboard, right-click to disable	キーボードで有効です。右クリックで無効にできます
 Désactivé sur le clavier, clic droit pour activer	Disabled on the keyboard, right-click to enable	キーボードで無効です。右クリックで有効にできます
 Désactiver sur le clavier	Disable on the keyboard	キーボードで無効にする
@@ -23,7 +21,6 @@ Activer sur le clavier	Enable on the keyboard	キーボードで有効にする
 Prêt	Ready	準備OKです
 {} en attente	{} queued	あと {} 件待ち
 Éclairage	Lighting	ライティング
-Effets intégrés au clavier, effets animés par l'ordinateur et dessin touche par touche	Built-in keyboard effects, computer-driven animations and per-key painting	キーボード内蔵のエフェクト、PCで動かすアニメーション、キーごとのペイントができます
 Cet effet est animé par le service, qui est arrêté. Démarre-le dans Système.	This effect is animated by the service, which is stopped. Start it in System.	このエフェクトはサービスで動かしますが、いまは停止中です。「システム」から起動してくださいね。
 Dessin	Painting	ペイント
 Clique ou glisse sur les touches	Click or drag over the keys	キーをクリックするかドラッグしてください
@@ -81,7 +78,6 @@ Relâche	Release	離す
 Touche (appui + relâche)	Key (press + release)	キー（押す＋離す）
 Événement	Event	イベント
 Touches & macros	Keys & macros	キー＆マクロ
-Remappage, raccourcis, fonctions et macros stockés dans le clavier : ils marchent partout, même sans ce logiciel	Remapping, shortcuts, functions and macros stored in the keyboard: they work everywhere, even without this app	リマップ・ショートカット・機能・マクロはキーボード本体に保存されるので、このアプリがなくてもどこでも使えます
 Action ordinateur	Computer action	PCアクション
 Clique une touche	Click a key	キーをクリックしてください
 Fonction de la touche {}	Function of key {}	キー {} の機能
@@ -122,18 +118,16 @@ Encre	Ink	文字色
 Grille	Grid	グリッド
 Envoyer au clavier	Send to keyboard	キーボードに送信
 Image D{}	Image D{}	画像 D{}
-ACTION À L'APPUI	ACTION ON PRESS	押したときのアクション
+Action à l'appui	Action on press	押したときのアクション
 {} : frappe d'origine coupée	{}: original keystroke disabled	{}：元のキー入力をオフにしました
 {} : F{} rétablie	{}: F{} restored	{}：F{} に戻しました
 Tester l'action	Test the action	アクションをテスト
 Touches écran	Display keys	ディスプレイキー
-Les 4 écrans du pavé (72×72) : icône, image ou texte, et une action exécutée par l'ordinateur	The 4 numpad screens (72×72): icon, image or text, plus an action run by the computer	テンキーの4つの画面（72×72）：アイコン・画像・テキストと、PCで動くアクションを設定できます
 Le service est arrêté : les actions ne se déclencheront pas.	The service is stopped: actions won't trigger.	サービスが停止中なので、アクションは動きません。
 Démarrer le service	Start the service	サービスを起動
 Service démarré	Service started	サービスを起動しました
 Service : {}	Service: {}	サービス：{}
 Dock média	Media dock	メディアドック
-Le module à gauche du clavier : écran rond, molette et touches média	The module on the left of the keyboard: round screen, dial and media keys	キーボード左側のモジュールです：丸い画面、ダイヤル、メディアキー
 Écran de veille	Screensaver	スクリーンセーバー
 L'écran rond affiche ce visuel quand le dock reste inactif. Pour voir ton image, choisis le type « Image » puis applique.	The round screen shows this when the dock is idle. To see your image, pick the “Image” type and apply.	ドックを使っていないとき、丸い画面にこれが表示されます。自分の画像を見たいときは、タイプを「画像」にして適用してくださいね。
 Choisir une image…	Choose an image…	画像を選ぶ…
@@ -163,7 +157,6 @@ Horloge	Clock	時計
 Relire les réglages du clavier	Re-read keyboard settings	キーボードの設定を読み直す
 Corriger	Fix	修正
 Configuration terminée	Setup complete	セットアップが完了しました
-Installation, service d'arrière-plan et touches à action ordinateur	Installation, background service and computer-action keys	インストール、バックグラウンドサービス、PCアクション用のキーです
 État de l'installation	Installation status	インストールの状態
 Configuration en cours…	Setting up…	セットアップ中…
 Tout corriger	Fix everything	まとめて修正
@@ -193,7 +186,7 @@ Sans mise à jour, certaines fonctions de cette application peuvent ne pas march
 Continuer sans mettre à jour	Continue without updating	アップデートせずに続ける
 Service non mis à jour	Service not updated	サービスはアップデートされていません
 Finalement, mettre à jour	Update after all	やっぱりアップデートする
-CONFIGURATION INITIALE	INITIAL SETUP	初期セットアップ
+Configuration initiale	Initial setup	初期セットアップ
 Quelques éléments manquent pour que tout fonctionne. Je peux m'en occuper ; le mot de passe administrateur est demandé une seule fois, pour la règle udev.	A few things are missing for everything to work. I can take care of them; the administrator password is asked only once, for the udev rule.	すべて動かすには、いくつか足りないものがあります。こちらで用意できますよ。管理者パスワードはudevルールのために一度だけ聞かれます。
 Tout configurer	Set everything up	まとめてセットアップ
 Plus tard	Later	あとで
@@ -343,17 +336,15 @@ Suppr	Del	Del
 Fin	End	End
 Entrée	Enter	Enter
 Espace	Space	Space
-MISE À JOUR DU PROGRAMME	PROGRAM UPDATE	プログラムのアップデート
+Mise à jour du programme	Program update	プログラムのアップデート
 Version installée : {}.	Installed version: {}.	インストール済みのバージョン：{}。
 Veux-tu remplacer le programme installé dans ~/.local/bin (celui du menu des applications) par cette version ? Le service sera redémarré s'il tourne. Quelques secondes, sans mot de passe.	Replace the program installed in ~/.local/bin (the one in the application menu) with this version? The service will be restarted if it is running. A few seconds, no password.	~/.local/bin にインストールされているプログラム（アプリメニューのもの）を、このバージョンに置き換えますか？サービスが動いていれば再起動します。数秒で終わって、パスワードも不要です。
 Remplacer et mettre à jour	Replace and update	置き換えてアップデート
-AUTRES LANGUES	OTHER LANGUAGES	ほかの言語
 Tu parles une autre langue ? La traduction se fait sur GitHub	Speak another language? Translation happens on GitHub	ほかの言語を話せますか？翻訳は GitHub で受け付けています
 Texte sous l'icône	Text under the icon	アイコンの下のテキスト
 Rechercher…	Search…	検索…
 Ouvrir GitHub	Open GitHub	GitHubを開く
 Pads	Pads	パッド
-MacroPad et DisplayPad : 12 touches, chacune avec une action exécutée par l'ordinateur	MacroPad and DisplayPad: 12 keys, each with an action your computer runs	MacroPad と DisplayPad：12 個のキーそれぞれに、PC で実行するアクションを割り当てられます
 Branché	Connected	接続中
 Non détecté	Not detected	見つかりません
 Couleur de la touche	Key color	キーの色
@@ -362,7 +353,7 @@ Envoyer au DisplayPad	Send to DisplayPad	DisplayPad に送信
 Images du DisplayPad	DisplayPad pictures	DisplayPad の画像
 Mémoriser dans le pad	Save to the pad	パッドに保存する
 Éclairage du MacroPad	MacroPad lighting	MacroPad のライティング
-ICÔNE DE LA TOUCHE {}	ICON FOR KEY {}	キー {} のアイコン
+Icône de la touche {}	Icon for key {}	キー {} のアイコン
 le DisplayPad ne répond pas	the DisplayPad isn't responding	DisplayPad が応答しません
 périphérique USB introuvable	USB device not found	USB デバイスが見つかりません
 DisplayPad débranché	DisplayPad unplugged	DisplayPad が外れています
@@ -430,7 +421,7 @@ Choisir la touche Fn	Pick the Fn key	Fn キーを選ぶ
 Touche Fn logicielle	Software Fn key	ソフトウェア Fn キー
 aucune	none	なし
 Maintenue, elle fait faire leur action « avec Fn » aux touches apprises.	While held, learned keys run their "with Fn" action.	押しているあいだ、覚えさせたキーが「Fn あり」のアクションを実行します。
-AVEC FN	WITH FN	Fn あり
+Avec Fn	With Fn	Fn あり
 Éteindre l'éclairage quand la session est verrouillée	Turn the lights off while the session is locked	セッションのロック中はライティングを消す
 Appliquer aussi au MacroPad et à la couleur des menus du dock	Also apply to the MacroPad and the dock menu color	MacroPad とドックのメニューの色にも適用する
 Compter les frappes	Count keystrokes	打鍵数を数える
@@ -450,3 +441,4 @@ Descendre	Move down	下へ
 Monter	Move up	上へ
 Autres langues	Other languages	ほかの言語
 Installe zenity ou kdialog pour choisir un fichier	Install zenity or kdialog to pick a file	ファイルを選ぶには zenity か kdialog をインストールしてください
+Langue	Language	言語

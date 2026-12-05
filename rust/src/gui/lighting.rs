@@ -2,7 +2,7 @@ use super::*;
 
 impl App {
     pub(super) fn page_lighting(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        theme::page_header(ui, t("Éclairage"), t("Effets intégrés au clavier, effets animés par l'ordinateur et dessin touche par touche"));
+        theme::page_header(ui, t("Éclairage"));
         let now = self.start.elapsed().as_secs_f32();
         let eff = self.cfg.effect.effect;
         let custom = eff == p::CUSTOM;
@@ -74,28 +74,32 @@ impl App {
         ui.columns(2, |cols| {
             let img = self.ic(ctx, "palette");
             theme::card(&mut cols[0], img, t("Effet"), |ui| {
-                // three tiles across the card, whatever its width
-                let size = Vec2::new(((ui.available_width() - 2.0 * GAP) / 3.0).floor(), 64.0);
+                // as many tiles as fit across the card, each wide enough for the longest name
+                let names = p::EFFECTS.iter().map(|e| e.0).chain(fx::SOFT.iter().map(|e| e.0));
+                let widest = names.map(|n| ui.painter().layout_no_wrap(t(n).to_string(), egui::FontId::proportional(12.0), INK).size().x).fold(88.0, f32::max);
+                let n = ((ui.available_width() + 6.0) / (widest + 16.0 + 6.0)).floor().max(2.0);
+                let size = Vec2::new(((ui.available_width() - (n - 1.0) * 6.0) / n).floor(), 60.0);
+                let n = n as usize;
                 theme::two_tone(ui, t("Intégrés au clavier"), t("marchent sans l'ordinateur"));
-                egui::Grid::new("fx").spacing(Vec2::splat(GAP)).show(ui, |ui| {
+                egui::Grid::new("fx").spacing(Vec2::splat(6.0)).show(ui, |ui| {
                     for (i, (name, _, _)) in p::EFFECTS.iter().enumerate() {
                         if theme::tile(ui, &mut self.icons, EFFECT_ICONS[i], t(name), eff == i, size).clicked() {
                             self.cfg.effect.effect = i;
                         }
-                        if i % 3 == 2 {
+                        if i % n == n - 1 {
                             ui.end_row();
                         }
                     }
                 });
                 ui.add_space(4.0);
                 theme::two_tone(ui, t("Animés par l'ordinateur"), t("le service doit tourner"));
-                egui::Grid::new("fx-soft").spacing(Vec2::splat(GAP)).show(ui, |ui| {
+                egui::Grid::new("fx-soft").spacing(Vec2::splat(6.0)).show(ui, |ui| {
                     for (i, (name, icon)) in fx::SOFT.iter().enumerate() {
                         let id = p::FIRMWARE_EFFECTS + i;
                         if theme::tile(ui, &mut self.icons, icon, t(name), eff == id, size).clicked() {
                             self.cfg.effect.effect = id;
                         }
-                        if i % 3 == 2 {
+                        if i % n == n - 1 {
                             ui.end_row();
                         }
                     }
@@ -119,8 +123,8 @@ impl App {
                         for (output, title, icon) in [(true, t("Sorties"), "headphones"), (false, t("Entrées"), "mic")] {
                             ui.add_space(4.0);
                             ui.horizontal(|ui| {
-                                ui.add(self.icons.image(ctx, icon, I_S, ACCENT));
-                                ui.label(RichText::new(title).font(theme::title_font(T_MICRO)).color(ACCENT));
+                                ui.add(self.icons.image(ctx, icon, I_S, DIM));
+                                ui.label(RichText::new(title).small().color(DIM));
                             });
                             for src in self.audio_list.iter().filter(|s| s.output == output) {
                                 let mut on = sel.contains(&src.name);

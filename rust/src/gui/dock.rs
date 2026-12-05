@@ -2,7 +2,7 @@ use super::*;
 
 impl App {
     pub(super) fn page_dock(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        theme::page_header(ui, t("Dock média"), t("Le module à gauche du clavier : écran rond, molette et touches média"));
+        theme::page_header(ui, t("Dock média"));
         let loaded = self.ext.lock().unwrap().is_some();
         if self.dock_edit.is_none() {
             if let Some(info) = *self.ext.lock().unwrap() {
@@ -24,7 +24,7 @@ impl App {
                     if let Some((_, tex)) = &self.dock_preview {
                         let (r, _) = ui.allocate_exact_size(Vec2::new(200.0, 170.0), Sense::hover());
                         ui.painter().image(tex.id(), r, UV, Color32::WHITE);
-                        theme::corner_ticks(ui.painter(), r.expand(4.0), ACCENT);
+                        ui.painter().rect_stroke(r, 10.0, Stroke::new(1.0_f32, LINE_STRONG), egui::StrokeKind::Outside);
                     }
                     ui.vertical(|ui| {
                         if theme::icon_button(ui, &mut self.icons, "image", t("Choisir une image…"), false).clicked() {

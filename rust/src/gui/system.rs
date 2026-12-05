@@ -64,7 +64,7 @@ impl App {
     }
 
     pub(super) fn page_system(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        theme::page_header(ui, t("Système"), t("Installation, service d'arrière-plan et touches à action ordinateur"));
+        theme::page_header(ui, t("Système"));
         ui.columns(2, |cols| {
             let img = self.ic(ctx, "shield");
             theme::card(&mut cols[0], img, t("État de l'installation"), |ui| {
@@ -93,6 +93,8 @@ impl App {
                 });
                 ui.label(RichText::new(t("Change seulement l'affichage des touches dans l'appli, pas le clavier lui-même.")).small().color(DIM));
             });
+            cols[1].add_space(GAP);
+            self.language_card(&mut cols[1], ctx);
             cols[1].add_space(GAP);
             let img = self.ic(ctx, "settings");
             theme::card(&mut cols[1], img, t("Service"), |ui| {
@@ -295,7 +297,7 @@ impl App {
                             Self::action_editor(ui, &mut self.icons, ctx, &mut hk.action, &self.sinks, &[], 0);
                             if self.cfg.fn_key.is_some() {
                                 ui.push_id("fn", |ui| {
-                                    ui.label(RichText::new(t("AVEC FN")).font(theme::title_font(T_MICRO)).color(DIM));
+                                    ui.label(RichText::new(t("Avec Fn")).small().color(DIM));
                                     Self::action_editor(ui, &mut self.icons, ctx, &mut hk.fn_action, &self.sinks, &[], 0);
                                 });
                             }
@@ -311,7 +313,7 @@ impl App {
 
     pub(super) fn update_modal(&mut self, ctx: &egui::Context) {
         let Some(running) = self.update_info.clone() else { return };
-        theme::modal(ctx, t("MISE À JOUR DU PROGRAMME"), 560.0, |ui| {
+        theme::modal(ctx, t("Mise à jour du programme"), 560.0, |ui| {
                 ui.horizontal(|ui| {
                     ui.add(self.icons.image(ctx, "download", I_L, ACCENT));
                     ui.vertical(|ui| {
@@ -367,7 +369,7 @@ impl App {
 
     pub(super) fn translate_modal(&mut self, ctx: &egui::Context) {
         let mut open = self.show_translate;
-        egui::Window::new(theme::window_title(t("AUTRES LANGUES")))
+        egui::Window::new(theme::window_title(t("Autres langues")))
             .open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
@@ -386,7 +388,7 @@ impl App {
         if !self.show_setup {
             return;
         }
-        theme::modal(ctx, t("CONFIGURATION INITIALE"), 580.0, |ui| {
+        theme::modal(ctx, t("Configuration initiale"), 580.0, |ui| {
                 ui.label(t("Quelques éléments manquent pour que tout fonctionne. Je peux m'en occuper ; le mot de passe administrateur est demandé une seule fois, pour la règle udev."));
                 ui.add_space(GAP);
                 self.checklist(ui, ctx, false);
