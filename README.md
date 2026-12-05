@@ -16,7 +16,7 @@ Mountain only makes Base Camp for Windows. I own an Everest Max and use Linux, s
 
 This is an unofficial personal project with no connection to Mountain. It works on my own Everest Max, but you use it at your own risk.
 
-![Lighting preview](docs/en/effects.gif)
+![Lighting preview](docs/en/effects.webp)
 
 ## Install
 
@@ -47,7 +47,7 @@ On top of the keyboard's 9 effects, the app has 12 that your PC animates at abou
 
 The **Custom** effect lets you paint keys one by one, by clicking or dragging:
 
-![Per-key painting](docs/en/paint.gif)
+![Per-key painting](docs/en/paint.webp)
 
 ### Keys and macros
 
@@ -65,7 +65,7 @@ The four small screens on the numpad (D1 to D4) each show one of 76 icons, your 
 
 A press can open an app or a website, play a sound on the output you choose (up to 150 % volume), send a shortcut or a macro, control your media player (Spotify, VLC, a browser…) or OBS Studio (scenes, recording, streaming, mute), lock the session or shut the PC down. The app then turns off the key's original keystroke, so it doesn't also type F13.
 
-![Icon library](docs/en/icons.gif)
+![Icon library](docs/en/icons.webp)
 
 The icons are also in [`rust/assets/keys`](rust/assets/keys) as 72×72 PNGs:
 

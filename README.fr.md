@@ -12,7 +12,7 @@ Le Base Camp du clavier Mountain Everest Max, refait pour Linux.
 
 </div>
 
-![Aperçu de l'éclairage](docs/fr/effects.gif)
+![Aperçu de l'éclairage](docs/fr/effects.webp)
 
 ## C'est quoi ?
 
@@ -47,7 +47,7 @@ En plus des 9 effets du clavier, l'appli en propose 12 que ton PC anime à envir
 
 L'effet **Personnalisé** te laisse colorier le clavier touche par touche, en cliquant ou en glissant la souris :
 
-![Dessin touche par touche](docs/fr/paint.gif)
+![Dessin touche par touche](docs/fr/paint.webp)
 
 ## Et changer ce que fait une touche ?
 
@@ -65,7 +65,7 @@ Les touches D1 à D4 affichent une des 76 icônes fournies, une image à toi ou 
 
 Un appui peut lancer un programme, ouvrir un site, jouer un son sur la sortie de ton choix (volume jusqu'à 150 %), envoyer un raccourci ou une macro, piloter ton lecteur (Spotify, VLC, navigateur…) ou OBS Studio (scènes, enregistrement, live, micro coupé), verrouiller la session ou éteindre le PC. L'appli coupe alors la frappe d'origine de la touche, sinon elle taperait F13 en plus.
 
-![Bibliothèque d'icônes](docs/fr/icons.gif)
+![Bibliothèque d'icônes](docs/fr/icons.webp)
 
 Les icônes sont aussi dans [`rust/assets/keys`](rust/assets/keys), en PNG 72×72 :
 

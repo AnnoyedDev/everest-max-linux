@@ -16,7 +16,7 @@ Everest Max の設定ソフト Base Camp は Windows 版しかありません。
 
 個人で作っている非公式のプロジェクトで、Mountain とは関係ありません。自分の Everest Max では問題なく動いていますが、利用は自己責任でお願いします。
 
-![ライティングのプレビュー](docs/ja/effects.gif)
+![ライティングのプレビュー](docs/ja/effects.webp)
 
 ## インストール
 
@@ -53,7 +53,7 @@ cargo build --release
 
 **カスタム**を選ぶと、クリックかドラッグでキーを 1 つずつ塗れます。
 
-![キーごとのペイント](docs/ja/paint.gif)
+![キーごとのペイント](docs/ja/paint.webp)
 
 ### キー＆マクロ
 
@@ -82,7 +82,7 @@ cargo build --release
 
 アクションを付けると、そのキーの元の入力は自動でオフになるので、押すたびに F13 が一緒に入力されることはありません。
 
-![アイコンライブラリ](docs/ja/icons.gif)
+![アイコンライブラリ](docs/ja/icons.webp)
 
 アイコンは 72×72 の PNG として [`rust/assets/keys`](rust/assets/keys) にも入っています。
 
