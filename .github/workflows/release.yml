@@ -1,0 +1,62 @@
+# Builds and publishes a release when the version in rust/Cargo.toml changes on main.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [rust/Cargo.toml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # Ubuntu 22.04 links against an older glibc, so the binary also runs on older distros
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: rust
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version and skip if it is already released
+        id: v
+        run: |
+          v=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1; then
+            echo "v$v is already released, nothing to do"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.v.outputs.new == 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - if: steps.v.outputs.new == 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Test
+        if: steps.v.outputs.new == 'true'
+        run: cargo test --release --locked
+
+      - name: Build
+        if: steps.v.outputs.new == 'true'
+        run: |
+          cargo build --release --locked
+          test "$(target/release/everest version)" = "${{ steps.v.outputs.version }}"
+
+      - name: Package and publish
+        if: steps.v.outputs.new == 'true'
+        run: |
+          v=${{ steps.v.outputs.version }}
+          out=everest-max-linux-$v-x86_64.tar.gz
+          tar czf "$out" -C target/release everest -C ../../.. LICENSE
+          gh release create "v$v" "$out" --target "$GITHUB_SHA" \
+            --title "Everest Max Linux $v" --generate-notes
